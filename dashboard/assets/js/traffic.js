@@ -44,6 +44,7 @@
     const d = (r.s_ref_domain || "").toLowerCase(), cid = r.click_id_type || "";
     const inApp = /\(in-app\)/.test(r.browser || "");
     const socialish = SOCIAL.test(d) || SOCIAL_SRC.test(src) || /instagram|facebook|tiktok|snap|linkedin|twitter|reddit|youtube|pinterest/.test(src);
+    if (src === "box" || /^pr[_-]?box/.test((r.utm_campaign || "").toLowerCase())) return "PR Box QR";
     if (med === "qr" || /(^|[_-])qr([_-]|$)/.test(src) || src === "qr" || src === "pouch" || src === "packaging" || (!d && !src && /^\/whatchalookinat/.test(r.s_landing || ""))) return "QR / Pouch";
     if (/^(cpc|ppc|paid|paidsearch|paid_search|paid-search|sem)$/.test(med) || ["gclid", "gbraid", "wbraid", "msclkid", "dclid"].includes(cid)) return socialish ? "Paid Social" : "Paid Search";
     if (/paid|cpm|cpv|display|ads?$/.test(med) || ["ttclid", "twclid", "li_fat_id", "sccid", "rdt_cid", "epik"].includes(cid)) return socialish || cid ? "Paid Social" : "Display / Ads";
@@ -57,13 +58,14 @@
     return "Direct";
   }
   function sourceLabel(r) {
+    if ((r.utm_source || "").toLowerCase() === "box") return "PR box QR";
     if (r.utm_source) return r.utm_source;
     if (r.s_ref_domain) return r.s_ref_domain;
     if (/\(in-app\)/.test(r.browser || "")) return r.browser.replace(" (in-app)", "") + " app";
     if (/^\/whatchalookinat/.test(r.s_landing || "")) return "QR code (pouch)";
     return "(direct)";
   }
-  const CH_COLORS = { "Direct": "#6b6b86", "Social": "#f37847", "Paid Social": "#d9622f", "Organic Search": "#0526c5", "Paid Search": "#041b8a", "Referral": "#27baad", "AI Assistants": "#9b5de5", "Email": "#e6cf00", "QR / Pouch": "#f47563", "Influencer / Ambassador": "#75d0f7", "Display / Ads": "#c8dfb8", "Campaign (other)": "#ffe808" };
+  const CH_COLORS = { "Direct": "#6b6b86", "Social": "#f37847", "Paid Social": "#d9622f", "Organic Search": "#0526c5", "Paid Search": "#041b8a", "Referral": "#27baad", "AI Assistants": "#9b5de5", "Email": "#e6cf00", "QR / Pouch": "#f47563", "PR Box QR": "#e0457b", "Influencer / Ambassador": "#75d0f7", "Display / Ads": "#c8dfb8", "Campaign (other)": "#ffe808" };
 
   /* ---------------- state ---------------- */
   const RANGES = [
@@ -410,7 +412,7 @@
 
   /* ---------------- campaign link + QR builder ---------------- */
   const LB_PAGES = [["/", "Homepage"], ["/whatchalookinat", "Pouch QR page"], ["/store-locator", "Store locator"], ["/sell-whatcha", "Wanna sell Whatcha?"], ["/about", "About"], ["/brand-ambassador", "Brand ambassador"], ["/join-the-team", "Join the team"]];
-  const LB_PRESETS = [["instagram", "social", "Instagram bio / story"], ["tiktok", "social", "TikTok bio"], ["qr", "qr", "Printed QR (pouch, sign, cart)"], ["newsletter", "email", "Email"], ["influencer", "influencer", "Influencer / ambassador"], ["linkedin", "social", "LinkedIn"], ["retailer", "referral", "Retail partner"]];
+  const LB_PRESETS = [["instagram", "social", "Instagram bio / story"], ["tiktok", "social", "TikTok bio"], ["qr", "qr", "Printed QR (pouch, sign, cart)"], ["box", "qr", "PR box QR"], ["newsletter", "email", "Email"], ["influencer", "influencer", "Influencer / ambassador"], ["linkedin", "social", "LinkedIn"], ["retailer", "referral", "Retail partner"]];
   function linkBuilder() {
     const st = WA._lb || (WA._lb = { page: "/", source: "instagram", medium: "social", campaign: "", content: "" });
     return `<div class="wa-lb">
@@ -589,6 +591,8 @@
       const prevMap = new Map(chPrev.map((c) => [c.key, c.sessions]));
       const grow = ch.filter((c) => c.sessions >= 5).map((c) => ({ ...c, before: prevMap.get(c.key) || 0 })).filter((c) => c.sessions - c.before >= 4 && (c.before === 0 || c.sessions / c.before >= 1.3)).sort((a, b) => (b.sessions - b.before) - (a.sessions - a.before))[0];
       if (grow) add("good", "🚀", `${grow.key} is growing fastest: ${grow.before} → ${grow.sessions} visits.`, "sources");
+      const bx = ch.find((c) => c.key === "PR Box QR");
+      if (bx) add("good", "📦", `${plural(bx.sessions, "visit")} came from the PR box QR code.`, "sources");
       const qr = ch.find((c) => c.key === "QR / Pouch");
       if (qr) add("good", "🥤", `${plural(qr.sessions, "visit")} came from pouch QR codes, so people really are scanning what's in their hands.`, "sources");
     }
@@ -929,7 +933,7 @@
           <dt>Pageviews</dt><dd>Every page loaded. A visit that opens Home, Flavors and Store Locator is 3 pageviews.</dd>
           <dt>Left right away (bounce)</dt><dd>Saw one page and left in under 10 seconds. Some is normal for QR scans and social taps; a lot on one page means that page isn't giving a reason to stay.</dd>
           <dt>Compare / dashed line</dt><dd>The previous period is the same length right before this one (e.g. last 7 days vs the 7 days before).</dd>
-          <dt>Channels</dt><dd>How a visit started: Social (Instagram, TikTok…), QR / Pouch (scans from packaging), Search, Referral (another site), Email, or Direct (typed it or no info).</dd>
+          <dt>Channels</dt><dd>How a visit started: Social (Instagram, TikTok…), QR / Pouch (scans from the pouch), PR Box QR (scans from PR boxes), Search, Referral (another site), Email, or Direct (typed it or no info).</dd>
           <dt>Click anything</dt><dd>Any row in any table is a filter. Click a city, page, or channel to see only those visits, then clear it at the top.</dd>
         </dl>
       </details>`,
