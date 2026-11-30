@@ -44,7 +44,7 @@
     const sb = WA.sb();
     const out = [];
     for (let from = 0; from < 60000; from += 1000) {
-      let q = sb.from("wa_events").select("path,is_bot,props->>vw").eq("name", "heat").gte("ts", WA.since().toISOString());
+      let q = sb.from("wa_events").select("path,is_bot,vid,props->>vw").eq("name", "heat").gte("ts", WA.since().toISOString());
       if (WA.range === "custom" && WA.custom.to) q = q.lte("ts", WA.until().toISOString());
       const { data, error } = await q.order("ts", { ascending: false }).range(from, from + 999);
       if (error) throw error;
@@ -54,6 +54,7 @@
     const by = {};
     out.forEach((r) => {
       if (!WA.includeBots && r.is_bot) return;
+      if (!WA.notMine(r)) return;
       const p = r.path || "/";
       const o = by[p] || (by[p] = { path: p, n: 0, dev: { desktop: 0, tablet: 0, mobile: 0 } });
       o.n++; o.dev[devOf(+(r.vw || r["props->>vw"] || 1280))]++;
@@ -68,14 +69,14 @@
     const sb = WA.sb();
     const out = [];
     for (let from = 0; from < 3000; from += 500) {
-      let q = sb.from("wa_events").select("props,is_bot,ts").eq("name", "heat").eq("path", HM.page).gte("ts", WA.since().toISOString());
+      let q = sb.from("wa_events").select("props,is_bot,vid,ts").eq("name", "heat").eq("path", HM.page).gte("ts", WA.since().toISOString());
       if (WA.range === "custom" && WA.custom.to) q = q.lte("ts", WA.until().toISOString());
       const { data, error } = await q.order("ts", { ascending: false }).range(from, from + 499);
       if (error) throw error;
       out.push(...data);
       if (data.length < 500) break;
     }
-    HM.rows = out.filter((r) => (WA.includeBots || !r.is_bot) && r.props && r.props.v === 1);
+    HM.rows = out.filter((r) => WA.notMine(r) && (WA.includeBots || !r.is_bot) && r.props && r.props.v === 1);
     HM.rowsKey = key;
   }
 

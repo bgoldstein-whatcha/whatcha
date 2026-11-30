@@ -120,6 +120,10 @@
   /* ---------------- data ---------------- */
   WA.sb = function () { return window.WA_DEMO_CLIENT || App.sb; };
 
+  // Visitor IDs that are Ben's own devices — dropped from every report (the wa_vid value from that browser's localStorage).
+  WA.IGNORE_VIDS = new Set(["9d2b5e7e-b477-4b78-a30d-25829b360dfb"]);
+  WA.notMine = (r) => !WA.IGNORE_VIDS.has(r.vid);
+
   WA.fetchAll = async function (fromIso, toIso) {
     const sb = this.sb();
     const out = [];
@@ -129,7 +133,7 @@
       if (toIso) q = q.lte("ts", toIso);
       const { data, error } = await q.order("ts", { ascending: true }).range(from, from + PAGE - 1);
       if (error) throw error;
-      out.push(...data);
+      out.push(...data.filter(WA.notMine));
       if (data.length < PAGE) break;
     }
     return out;
@@ -1196,7 +1200,7 @@
     try {
       const { data, error } = await this.sb().from("wa_events").select("*").eq("kind", "pageview").gte("last_seen", new Date(Date.now() - 120000).toISOString()).order("last_seen", { ascending: false }).limit(500);
       if (error) throw error;
-      rows = data || [];
+      rows = (data || []).filter(WA.notMine);
     } catch (e) { el.innerHTML = ""; return; }
     rows.forEach((r) => { r.channel = channel(r); r.source = sourceLabel(r); });
     if (!this.includeBots) rows = rows.filter((r) => !r.is_bot);
