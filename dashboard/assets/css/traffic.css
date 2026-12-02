@@ -275,3 +275,20 @@ table.data.wa-tbl td.num { white-space: nowrap; }
 .stm-ins li { background: var(--sky-pale); border-radius: 12px; padding: 12px 14px 12px 40px; font-size: 14px; line-height: 1.45; position: relative; }
 .stm-ins li::before { content: "💡"; position: absolute; left: 13px; top: 11px; }
 .hm-ign-wrap { max-height: 260px; overflow: auto; }
+
+/* Visitors tab */
+.wv-views { margin: 4px 0 12px; }
+.wv-map { height: 460px; }
+.wv-layers { display: flex; gap: 14px; flex-wrap: wrap; font-size: 12px; }
+.wv-chk { display: inline-flex; align-items: center; gap: 5px; cursor: pointer; }
+.wv-legend { display: flex; gap: 16px; flex-wrap: wrap; font-size: 12px; margin-top: 8px; }
+.wv-legend i { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 5px; vertical-align: -1px; }
+.wv-pin { width: 12px; height: 12px; background: #1a1a2e; border: 2px solid #fff; border-radius: 3px; box-shadow: 0 0 0 1px rgba(0,0,0,.4); }
+.wv-q { max-width: 260px; }
+.wv-b { background: var(--line, #eee); }
+.wv-b--ok { background: #27baad; color: #fff; }
+.wv-b--hot { background: #f37847; color: #fff; }
+@media (max-width: 640px) { .wv-map { height: 340px; } .wv-q { max-width: none; width: 100%; } }
+.wv-b--bad { background: #e0457b; color: #fff; }
+.wv-q3 { display: flex; gap: 22px; flex-wrap: wrap; margin-bottom: 8px; font-size: 14px; }
+.wv-q3 i { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 6px; }

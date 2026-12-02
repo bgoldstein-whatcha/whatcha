@@ -347,7 +347,7 @@
     }).join("")}</div>${under ? `<div class="muted" style="font-size:12px;margin-top:10px">🔞 ${n0(under)} session${under > 1 ? "s" : ""} answered “Not yet” at the age gate (${pct(under, A.sessions)}%).</div>` : ""}`;
   }
 
-  WA.ui = { panel, kpi, rankTable }; // shared with plug-in tabs (storemap.js, heatmap.js)
+  WA.ui = { panel, kpi, rankTable, loadLeaflet, baseMap, flag, place, ago, dur, devIco, CH_COLORS }; // shared with plug-in tabs (storemap.js, heatmap.js)
 
   function storeSearches(A) {
     const m = new Map();
@@ -750,6 +750,7 @@
     { id: "sources", label: "Sources", short: "Sources", ico: "🧭" },
     { id: "audience", label: "Audience", short: "Audience", ico: "👥" },
     { id: "pages", label: "Pages", ico: "📄" },
+    { id: "people", label: "Visitors", short: "Visitors", ico: "🧑" },
     { id: "heatmap", label: "Heatmap", short: "Heatmap", ico: "🔥" },
     { id: "stores", label: "Store map", short: "Stores", ico: "📍" },
     { id: "actions", label: "Actions", short: "Actions", ico: "🎯" },
@@ -903,6 +904,7 @@
     this._insights = insights(A, ser);
     const T = {
       stores: () => (this.storePane ? this.storePane(A) : `<div class="panel">Store map insights aren't loaded.</div>`),
+      people: () => (this.peoplePane ? this.peoplePane(A) : `<div class="panel">Visitor insights aren't loaded.</div>`),
       heatmap: () => (this.heatPane ? this.heatPane() : `<div class="panel">Heatmap isn't loaded.</div>`),
       overview: () => `      <div class="kpi-grid wa-kpis">
         ${kpi("People", n0(A.visitors), delta(A.visitors, P.visitors) + ` vs prev`, "kpi--accent", spark(ser.buckets.map((b) => b.visitors), "#0526c5"), "Unique visitors. Each person counted once, even if they come back.")}
@@ -1035,6 +1037,7 @@
     this.drawMap(A);
     this.lbQR(false);
     if (tab === "heatmap" && this.heatPost) this.heatPost();
+    if (tab === "people" && this.peoplePost) this.peoplePost();
   };
 
   /* ---------------- session list + visitor profile ---------------- */
@@ -1062,6 +1065,11 @@
     }).join("")}</div>${list.length > shown.length ? `<button class="btn btn--ghost btn--sm" style="margin-top:12px" onclick="WA.sessionsShown+=60;WA.renderSessions()">Show more (${list.length - shown.length} left)</button>` : ""}` : `<div class="t-empty">No visits match.</div>`;
   };
 
+  function storeInterest(rows) {
+    const m = new Map();
+    rows.forEach((r) => { if ((r.name === "store_select" || r.name === "store_directions") && r.props && r.props.store) { const o = m.get(r.props.store) || { s: 0, d: 0 }; if (r.name === "store_directions") o.d++; else o.s++; m.set(r.props.store, o); } });
+    return [...m.entries()].map(([n, o]) => n + (o.d ? " (asked for directions)" : "")).join(", ");
+  }
   WA.visitorModal = function (vid, focusSid) {
     const rows = this.rows.filter((r) => r.vid === vid).sort((a, b) => a._t - b._t);
     if (!rows.length) return;
@@ -1099,8 +1107,11 @@
             ${kv("Last seen", when(last.last_seen || last.ts) + " (" + ago(last.last_seen || last.ts) + ")")}
             ${kv("Sessions in range", bySess.size)}
             ${kv("Lifetime visits", last.visit_num)}
+            ${kv("Other devices", id && id.email ? (Object.values(this.ids).filter((i) => i.email && i.email.toLowerCase() === id.email.toLowerCase() && i.vid !== vid).length || "") : "")}
+            ${kv("Stores looked at", H(storeInterest(rows)))}
             <div class="section-title">Where</div>
             ${kv("Location", flag(last.country) + " " + H(place(last)))}
+            ${(() => { const q = WA.geoQuality && WA.geoQuality(last); return q ? kv("Location reliability", `<span style="color:${q.level === "bad" ? "#e0457b" : q.level === "ok" ? "#0b8f84" : "#8a7a00"}">${H(q.label)}</span><div class="muted" style="font-size:12px;font-weight:400">${q.reasons.map(H).join("<br>")}</div>`) : ""; })()}
             ${kv("ZIP / postal", H(last.postal))}
             ${kv("Coordinates", mapsLink)}
             ${kv("IP timezone", H(last.timezone))}
