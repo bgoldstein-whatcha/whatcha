@@ -753,6 +753,7 @@
     { id: "people", label: "Visitors", short: "Visitors", ico: "🧑" },
     { id: "heatmap", label: "Heatmap", short: "Heatmap", ico: "🔥" },
     { id: "stores", label: "Store map", short: "Stores", ico: "📍" },
+    { id: "survey", label: "Survey", short: "Survey", ico: "🗳️" },
     { id: "actions", label: "Actions", short: "Actions", ico: "🎯" },
     { id: "health", label: "Health", ico: "🩺" },
     { id: "visits", label: "Visits", short: "Visits", ico: "🧾" },
@@ -905,6 +906,7 @@
     const T = {
       stores: () => (this.storePane ? this.storePane(A) : `<div class="panel">Store map insights aren't loaded.</div>`),
       people: () => (this.peoplePane ? this.peoplePane(A) : `<div class="panel">Visitor insights aren't loaded.</div>`),
+      survey: () => (this.surveyPane ? this.surveyPane() : `<div class="panel">Survey results aren't loaded.</div>`),
       heatmap: () => (this.heatPane ? this.heatPane() : `<div class="panel">Heatmap isn't loaded.</div>`),
       overview: () => `      <div class="kpi-grid wa-kpis">
         ${kpi("People", n0(A.visitors), delta(A.visitors, P.visitors) + ` vs prev`, "kpi--accent", spark(ser.buckets.map((b) => b.visitors), "#0526c5"), "Unique visitors. Each person counted once, even if they come back.")}
@@ -1038,6 +1040,7 @@
     this.lbQR(false);
     if (tab === "heatmap" && this.heatPost) this.heatPost();
     if (tab === "people" && this.peoplePost) this.peoplePost();
+    if (tab === "survey" && this.surveyPost) this.surveyPost();
   };
 
   /* ---------------- session list + visitor profile ---------------- */

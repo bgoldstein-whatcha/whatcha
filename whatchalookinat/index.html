@@ -451,7 +451,8 @@
   }
   var qp = null; try { qp = new URLSearchParams(location.search); } catch (e) {}
   var scanned = normFlavor(qp && (qp.get("f") || qp.get("flavor")));
-  fire("wla_scan", { flavor: scanned || "unknown" });
+  // after DOMContentLoaded, so the deferred dashboard tracker (w.js) is listening and records the scan too
+  document.addEventListener("DOMContentLoaded", function () { fire("wla_scan", { flavor: scanned || "unknown" }); });
   if (scanned) applyFlavor(scanned, true);
 
   // ---- hang report polls ---------------------------------------------

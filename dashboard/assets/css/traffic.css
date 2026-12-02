@@ -292,3 +292,9 @@ table.data.wa-tbl td.num { white-space: nowrap; }
 .wv-b--bad { background: #e0457b; color: #fff; }
 .wv-q3 { display: flex; gap: 22px; flex-wrap: wrap; margin-bottom: 8px; font-size: 14px; }
 .wv-q3 i { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 6px; }
+
+/* Survey tab */
+.sv-row { margin-bottom: 12px; }
+.sv-row__top { display: flex; justify-content: space-between; gap: 10px; font-size: 14px; margin-bottom: 4px; }
+.sv-bar { height: 10px; background: var(--line, #eee); border-radius: 999px; overflow: hidden; }
+.sv-bar i { display: block; height: 100%; background: #f37847; border-radius: 999px; }
