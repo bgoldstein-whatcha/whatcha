@@ -203,6 +203,17 @@ a, button, summary, .btn { -webkit-tap-highlight-color: transparent; }
 }
 .logo-badge img { width: 100%; display: block; }
 
+/* ---------- trademark marks ---------- */
+.brand-mark { position: relative; }
+.brand-tm { position: absolute; left: 94.3%; top: 66%; font-family: "Nunito Sans", "Helvetica Neue", Arial, sans-serif; font-size: 0.32rem; font-weight: 600; line-height: 1; color: var(--cream); pointer-events: none; }
+.age-gate__card .logo-badge { position: relative; }
+.badge-tm { position: absolute; left: 83.8%; top: 55%; font-family: "Nunito Sans", "Helvetica Neue", Arial, sans-serif; font-size: 0.36rem; font-weight: 600; line-height: 1; color: var(--cream); }
+/* zero width so the mark hangs off the "!" without shifting the centred headline */
+.tm-hero { display: inline-block; width: 0; overflow: visible; white-space: nowrap; vertical-align: top; position: relative; top: 0.65em; left: 0.15em; font-family: "Nunito Sans", "Helvetica Neue", Arial, sans-serif; font-size: 0.19em; font-weight: 600; line-height: 1; color: var(--navy); }
+.hero-h1__shadow .tm-hero { visibility: hidden; }
+.footer-tm { flex-basis: 100%; margin: 0; }
+.footer-bottom .footer-hq-login { order: 1; }
+
 /* ---------- site header ---------- */
 .site-header {
   position: sticky;
