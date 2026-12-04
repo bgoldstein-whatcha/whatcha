@@ -314,6 +314,8 @@ a, button, summary, .btn { -webkit-tap-highlight-color: transparent; }
   transform: translateZ(0);
   -webkit-transform: translateZ(0);
 }
+a.marquee { display: block; text-decoration: none; cursor: pointer; }
+a.marquee:focus-visible { outline: 3px solid var(--navy); outline-offset: -7px; }
 .marquee__track {
   display: inline-flex;
   align-items: center;
