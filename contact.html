@@ -44,15 +44,15 @@
   }
   .page-hero__art img { width: min(100%, 380px); margin-inline: auto; }
   .page-hero__card {
-    background: var(--yellow);
+    background: var(--sky);
     border: 4px solid var(--navy);
     border-radius: var(--radius);
     box-shadow: var(--shadow-hard);
     padding: clamp(2rem, 4vw, 3rem);
   }
   .page-hero__card h1 { font-size: var(--fs-h1); margin-bottom: 0.75rem; position: relative; }
-  .page-hero__card h1 .h1-shadow { position: absolute; inset: 0; font-family: var(--font-display-shadow); color: var(--cream); z-index: 0; }
-  .page-hero__card h1 .h1-face { position: relative; z-index: 1; }
+  .page-hero__card h1 .h1-shadow { position: absolute; inset: 0; font-family: var(--font-display-shadow); color: var(--navy); z-index: 0; transform: translate(-0.127em, -0.127em); }
+  .page-hero__card h1 .h1-face { position: relative; z-index: 1; color: var(--yellow); }
   .page-hero__card p { color: var(--ink); font-size: var(--fs-body-lg); }
   @media (max-width: 800px) {
     .page-hero .container { grid-template-columns: 1fr; text-align: center; }

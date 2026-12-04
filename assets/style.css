@@ -573,7 +573,7 @@ section { position: relative; }
      more indented than the flat-stroked "N" below it, even though both boxes start at
      the exact same x — nudge purely visually (not the box) so the two lines look flush.
      Applied to the whole stack so the shadow layer stays perfectly registered under the face. */
-  transform: translateX(-0.06em);
+  transform: translateX(0.09em); /* keeps the up-left shadow flush with the copy below */
 }
 .hero__copy h1 .hero-h1__shadow {
   position: absolute;
@@ -581,6 +581,9 @@ section { position: relative; }
   font-family: var(--font-display-shadow);
   color: var(--navy);
   z-index: 0;
+  /* brand shadow runs up and to the left: the shadow font is drawn extruding
+     down-right by 0.127em, so slide it back by that amount */
+  transform: translate(-0.127em, -0.127em);
 }
 .hero__copy h1 .hero-h1__face {
   position: relative;
