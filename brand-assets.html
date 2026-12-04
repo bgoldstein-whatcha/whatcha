@@ -107,10 +107,10 @@
     border-radius: 999px;
     padding: 0.5rem 1rem;
     font-size: 0.9rem;
-    transition: transform 0.15s ease;
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
   }
   @media (hover: hover) and (pointer: fine) {
-    .asset-card__download:hover { transform: translateY(-2px); }
+    .asset-card__download:hover { transform: translate(-2px, -2px); box-shadow: var(--shadow-hard-sm); }
   }
 
   .assets-empty {

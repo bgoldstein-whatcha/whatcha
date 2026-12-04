@@ -90,8 +90,10 @@
 
   --radius: 24px;
   --radius-sm: 14px;
-  --shadow-hard: 6px 6px 0 rgba(5, 38, 197, 0.9);
-  --shadow-hard-sm: 4px 4px 0 rgba(5, 38, 197, 0.9);
+  /* brand shadows run up and to the left, matching the headline lettering;
+     hover lifts move the element up and to the left and deepen the shadow */
+  --shadow-hard: -6px -6px 0 rgba(5, 38, 197, 0.9);
+  --shadow-hard-sm: -4px -4px 0 rgba(5, 38, 197, 0.9);
   --shadow-soft: 0 20px 45px rgba(5, 38, 197, 0.14);
 }
 
@@ -175,9 +177,9 @@ a, button, summary, .btn { -webkit-tap-highlight-color: transparent; }
   box-shadow: var(--shadow-hard-sm);
 }
 @media (hover: hover) and (pointer: fine) {
-  .btn:hover { transform: translate(-2px, -2px); box-shadow: 7px 7px 0 rgba(5,38,197,0.9); }
+  .btn:hover { transform: translate(-2px, -2px); box-shadow: -7px -7px 0 rgba(5,38,197,0.9); }
 }
-.btn:active { transform: translate(0, 0); box-shadow: 2px 2px 0 rgba(5,38,197,0.9); }
+.btn:active { transform: translate(0, 0); box-shadow: -2px -2px 0 rgba(5,38,197,0.9); }
 .btn:focus-visible { outline: 3px solid var(--red); outline-offset: 3px; }
 .btn:disabled {
   opacity: 0.55;
@@ -441,7 +443,7 @@ section { position: relative; }
 .footer-social svg { width: 24px; height: 24px; }
 @media (hover: hover) and (pointer: fine) {
   .footer-grid a:hover { color: var(--yellow); }
-  .footer-social a:hover { color: var(--yellow); transform: translateY(-2px); }
+  .footer-social a:hover { color: var(--yellow); transform: translate(-2px, -2px); }
 }
 .footer-bottom {
   display: flex;
@@ -658,7 +660,7 @@ section { position: relative; }
   transition: transform 0.2s ease, box-shadow 0.2s ease;
 }
 @media (hover: hover) and (pointer: fine) {
-  .flavor-card:hover { transform: translate(-3px, -3px); box-shadow: 9px 9px 0 rgba(5,38,197,0.9); }
+  .flavor-card:hover { transform: translate(-3px, -3px); box-shadow: -9px -9px 0 rgba(5,38,197,0.9); }
 }
 .flavor-card--punch {
   background: linear-gradient(180deg, var(--teal) 0%, var(--teal) 44%, var(--teal-pale) 44%, var(--teal-pale) 100%);
