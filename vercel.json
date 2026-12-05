@@ -4,6 +4,7 @@
   "redirects": [
     { "source": "/store-locator/store-locator", "destination": "/store-locator", "permanent": true },
     { "source": "/store-locator/store-locator.html", "destination": "/store-locator", "permanent": true },
+    { "source": "/map", "destination": "/store-locator", "permanent": false },
     { "source": "/box", "destination": "/?utm_source=box&utm_medium=qr&utm_campaign=pr_box", "permanent": false }
   ],
   "headers": [
