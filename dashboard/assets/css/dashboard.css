@@ -379,3 +379,14 @@ table.data tr.clickable { cursor: pointer; }
   .modal__foot .btn { width: 100%; justify-content: center; margin-right: 0 !important; }
   .kpi__value { font-size: 26px; }
 }
+
+/* ---------- Distributor stock ---------- */
+.stock { margin-top: 16px; padding-top: 14px; border-top: 2px dashed var(--line); }
+.stock__tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin-bottom: 12px; }
+.stock__tile { background: #fff; border: 2px solid var(--line); border-radius: var(--radius-sm); padding: 10px 14px; }
+.stock__n { font-family: var(--font-ui); font-size: 28px; }
+.stock__n.is-none { color: var(--muted); }
+.stock__u, .stock__sub { font-size: 12px; color: var(--muted); }
+.stock .is-neg, .stock-neg { color: var(--danger); }
+table.data.stock-tbl { min-width: 0; font-size: 13px; }
+table.data.stock-tbl th, table.data.stock-tbl td { padding: 7px 8px; }

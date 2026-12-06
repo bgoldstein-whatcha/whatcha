@@ -1388,6 +1388,7 @@ const App = {
               <button class="btn btn--ghost" onclick="App.exportModal('${d.id}','all')">Export all</button>
             </div>
           </div>
+          ${this.stockBlock ? this.stockBlock(d.id) : ""}
           ${d.contact_name || d.email ? `<div class="muted" style="font-size:13px;margin-top:12px">Send to: ${esc(d.contact_name || "")} ${d.email ? "· " + esc(d.email) : ""} ${d.phone ? "· " + esc(d.phone) : ""}</div>` : ""}
         </div>`;
       }).join("")}`;
