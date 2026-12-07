@@ -79,6 +79,7 @@
     range: (() => { try { return localStorage.getItem("wa_dash_range") || "7d"; } catch (e) { return "7d"; } })(),
     filters: {},
     includeBots: false,
+    includeQuick: false, // false = count only engaged visits (see engagedSids)
     compare: true,
     metric: (() => { try { return localStorage.getItem("wa_dash_metric") || "visitors"; } catch (e) { return "visitors"; } })(),
     tab: (() => { try { return localStorage.getItem("wa_dash_tab") || "overview"; } catch (e) { return "overview"; } })(),
@@ -193,6 +194,25 @@
     return true;
   };
 
+  /* A visit is "engaged" if the person did something: stayed 3+ seconds, tapped the age gate,
+     clicked or searched something, or opened a second page. Everything else is a quick exit
+     (loaded the page and left — often a stray tap), hidden unless "Include quick exits" is on.
+     Automatic page measurements (web vitals, heatmap, errors) don't count as doing something. */
+  const MIN_ENGAGED_MS = 3000;
+  const AUTO_EVENTS = new Set(["web_vitals", "heat", "js_error", "wla_scan", "page_view", "scroll", "scroll_depth", "session_start", "first_visit", "user_engagement"]);
+  function engagedSids(rows) {
+    const per = new Map();
+    for (const r of rows) {
+      let p = per.get(r.sid); if (!p) per.set(r.sid, (p = { ms: 0, pv: 0, act: false }));
+      if (r.kind === "pageview") { p.pv++; p.ms += r.engaged_ms || 0; }
+      else if (r.kind === "event" && r.name && !AUTO_EVENTS.has(r.name)) p.act = true;
+    }
+    const keep = new Set();
+    per.forEach((p, sid) => { if (p.act || p.pv > 1 || p.ms >= MIN_ENGAGED_MS) keep.add(sid); });
+    return { keep, total: per.size };
+  }
+  WA.MIN_ENGAGED_MS = MIN_ENGAGED_MS;
+
   function summarize(rows) {
     const pvs = rows.filter((r) => r.kind === "pageview");
     const evs = rows.filter((r) => r.kind === "event");
@@ -237,8 +257,16 @@
       if (!this.passes(r)) continue;
       if (r._t >= since) { if (r._t <= until) cur.push(r); } else if (r._t >= prev) old.push(r);
     }
-    const A = summarize(cur);
-    A.prev = summarize(old);
+    let curR = cur, oldR = old, quick = 0;
+    if (!this.includeQuick) {
+      const kc = engagedSids(cur), ko = engagedSids(old);
+      quick = kc.total - kc.keep.size;
+      curR = cur.filter((r) => kc.keep.has(r.sid));
+      oldR = old.filter((r) => ko.keep.has(r.sid));
+    }
+    const A = summarize(curR);
+    A.quick = quick;
+    A.prev = summarize(oldR);
     this.agg = A;
     return A;
   };
@@ -794,6 +822,7 @@
         ${this.range === "custom" ? `<span class="wa-custom"><input type="date" value="${H(this.custom.from)}" max="${new Date().toISOString().slice(0, 10)}" onchange="WA.setCustom('from',this.value)" aria-label="From date"> <span class="muted">to</span> <input type="date" value="${H(this.custom.to)}" max="${new Date().toISOString().slice(0, 10)}" onchange="WA.setCustom('to',this.value)" aria-label="To date"></span>` : ""}
         <span class="spacer"></span>
         <label class="wa-check" title="Show dashed line for the period before"><input type="checkbox" ${this.compare ? "checked" : ""} onchange="WA.compare=this.checked;WA.renderBody()"> Compare</label>
+        <label class="wa-check" title="Visits that lasted under ${MIN_ENGAGED_MS / 1000} seconds with no age-gate tap, click or second page"><input type="checkbox" ${this.includeQuick ? "checked" : ""} onchange="WA.includeQuick=this.checked;WA.renderBody()"> Include quick exits${!this.includeQuick && this.agg && this.agg.quick ? ` <span class="muted">(${n0(this.agg.quick)} hidden)</span>` : ""}</label>
         <label class="wa-check"><input type="checkbox" ${this.includeBots ? "checked" : ""} onchange="WA.includeBots=this.checked;WA.renderBody()"> Include bots</label>
         <button class="btn btn--ghost btn--sm" onclick="WA.refresh()">↻ Refresh</button>
         <button class="btn btn--ghost btn--sm" onclick="WA.copySummary()">📋 Copy summary</button>
@@ -937,6 +966,7 @@
 
       <details class="panel wa-glossary"><summary>How to read these numbers</summary>
         <dl>
+          <dt>Engaged visits</dt><dd>Numbers here count only visits where the person did something: stayed ${MIN_ENGAGED_MS / 1000}+ seconds, tapped the age gate, clicked or searched, or opened a second page. Visits that load the page and leave (a stray tap on an ad, for example) are hidden; tick <b>Include quick exits</b> to see them. Left-right-away % is measured among engaged visits only.</dd>
           <dt>People vs Visits</dt><dd>A <b>person</b> is counted once (by their browser). A <b>visit</b> is one trip: if the same person comes back Tuesday and Saturday, that's 1 person, 2 visits.</dd>
           <dt>Pageviews</dt><dd>Every page loaded. A visit that opens Home, Flavors and Store Locator is 3 pageviews.</dd>
           <dt>Left right away (bounce)</dt><dd>Saw one page and left in under 10 seconds. Some is normal for QR scans and social taps; a lot on one page means that page isn't giving a reason to stay.</dd>
