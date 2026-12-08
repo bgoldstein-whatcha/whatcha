@@ -244,8 +244,8 @@
 
 <script src="../assets/vendor/leaflet/leaflet.js"></script>
 <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css">
-<script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
-<script src="https://unpkg.com/@maplibre/maplibre-gl-leaflet@0.0.22/leaflet-maplibre-gl.js"></script>
+<script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/@maplibre/maplibre-gl-leaflet@0.0.22/leaflet-maplibre-gl.js" crossorigin="anonymous"></script>
 <script src="../assets/main.js"></script>
 <script>
 // ════════════════════════════════════════════════
@@ -328,6 +328,20 @@ function openDirections(i, via) {
   window.open(directionsUrl(STORES[i]), '_blank', 'noopener');
 }
 
+// Some in-app browsers run this page before the map box has its size. Fitting with padding into a box
+// that small breaks Leaflet's math (NaN positions), so hold the framing until the box has room.
+var pendingFit = null;
+function fit(pts, opts) {
+  var size = map.getSize();
+  if (size.x > 150 && size.y > 150) { pendingFit = null; map.fitBounds(pts, opts); return; }
+  pendingFit = [pts, opts];
+  map.setView(L.latLngBounds(pts).getCenter(), 8, { animate: false });
+}
+// Vector map needs WebGL; without it MapLibre throws, so use the plain image tiles instead.
+function hasWebGL() {
+  try { var c = document.createElement('canvas'); return !!(c.getContext('webgl2') || c.getContext('webgl')); } catch (e) { return false; }
+}
+
 function pinIcon() {
   return L.divIcon({ className: '', html: '<div class="locator__pin"></div>', iconSize: [34, 34], iconAnchor: [17, 34], popupAnchor: [0, -34] });
 }
@@ -404,7 +418,7 @@ document.getElementById('store-list').addEventListener('keydown', function (e) {
 var geoRun = 0;
 async function loadStores(data, frame) {
   STORES = data; var run = ++geoRun;
-  STORES.forEach(function (s) { if (s.lat != null && s.lng != null && !isNaN(s.lat)) { s._lat = s.lat; s._lng = s.lng; } });
+  STORES.forEach(function (s) { if (s.lat != null && s.lng != null && isFinite(s.lat) && isFinite(s.lng)) { s._lat = s.lat; s._lng = s.lng; } });
   document.getElementById('loading-state').style.display = 'none';
   buildMarkers(); renderList();
   if (frame) frameStores();
@@ -423,9 +437,9 @@ async function loadStores(data, frame) {
 
 function frameStores() {
   var pts = STORES.filter(function (s) { return s._lat != null; }).map(function (s) { return [s._lat, s._lng]; });
-  if (!pts.length) map.fitBounds(DEFAULT_BOUNDS);
+  if (!pts.length) fit(DEFAULT_BOUNDS);
   else if (pts.length === 1) map.setView(pts[0], 13);
-  else map.fitBounds(pts, { padding: [30, 30] });
+  else fit(pts, { padding: [30, 30] });
 }
 
 function searchByZip() {
@@ -439,7 +453,7 @@ function searchByZip() {
       .map(function (s) { return { p: [s._lat, s._lng], d: haversine(center.lat, center.lng, s._lat, s._lng) }; })
       .sort(function (a, b) { return a.d - b.d; }).slice(0, 5).filter(function (x) { return x.d <= 60; });
     var pts = near.map(function (x) { return x.p; }); pts.push([center.lat, center.lng]);
-    map.fitBounds(pts, { padding: [40, 40], maxZoom: 14 });
+    fit(pts, { padding: [40, 40], maxZoom: 14 });
     renderList();
   });
 }
@@ -466,7 +480,7 @@ function nearMe() {
       .map(function (s) { return { p: [s._lat, s._lng], d: haversine(userPoint.lat, userPoint.lng, s._lat, s._lng) }; })
       .sort(function (a, b) { return a.d - b.d; }).slice(0, 3);
     var pts = near.map(function (x) { return x.p; }); pts.push([userPoint.lat, userPoint.lng]);
-    map.fitBounds(pts, { padding: [50, 50], maxZoom: 14 });
+    fit(pts, { padding: [50, 50], maxZoom: 14 });
     renderList();
   }, function (err) {
     btn.disabled = false; btn.innerHTML = '&#9678; Near me';
@@ -493,13 +507,20 @@ function refreshStores() {
 
 document.addEventListener('DOMContentLoaded', function () {
   map = L.map('map', { scrollWheelZoom: true });
-  // OpenFreeMap vector tiles (free, no API key). Falls back to standard OSM tiles if the vector library can't load.
+  fit(DEFAULT_BOUNDS);   // set the view first, so a vector-map failure lands in the try below
+  // OpenFreeMap vector tiles (free, no API key). Falls back to standard OSM tiles if they can't run here.
   try {
-    L.maplibreGL({ style: 'https://tiles.openfreemap.org/styles/liberty', attribution: '&copy; <a href="https://openfreemap.org">OpenFreeMap</a> &copy; <a href="https://www.openmaptiles.org/">OpenMapTiles</a> Data from <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>' }).addTo(map);
+    if (!window.maplibregl || !hasWebGL()) throw new Error('no vector map');
+    var vector = L.maplibreGL({ style: 'https://tiles.openfreemap.org/styles/liberty', attribution: '&copy; <a href="https://openfreemap.org">OpenFreeMap</a> &copy; <a href="https://www.openmaptiles.org/">OpenMapTiles</a> Data from <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>' });
+    vector.addTo(map);
   } catch (e) {
+    try { if (vector) map.removeLayer(vector); } catch (x) {}
     L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { attribution: '&copy; OpenStreetMap contributors', maxZoom: 19 }).addTo(map);
   }
-  map.fitBounds(DEFAULT_BOUNDS);
+  if (window.ResizeObserver) new ResizeObserver(function () {
+    map.invalidateSize({ animate: false });
+    if (pendingFit) fit(pendingFit[0], pendingFit[1]);
+  }).observe(document.getElementById('map'));
   map.on('moveend zoomend', renderList);   // scrolling / panning / zooming the map reloads the list
   document.getElementById('loading-state').style.display = 'block';
   fetchStores().then(function (data) { lastSig = sig(data); loadStores(data, true); });

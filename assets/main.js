@@ -255,8 +255,12 @@
   // Same OpenFreeMap vector style as the full Find Whatcha map, so the homepage preview matches it.
   function loadScript(src, done) {
     var js = document.createElement("script");
-    js.src = src; js.onload = function () { done(true); }; js.onerror = function () { done(false); };
+    js.src = src; js.crossOrigin = "anonymous"; js.onload = function () { done(true); }; js.onerror = function () { done(false); };
     document.head.appendChild(js);
+  }
+  // Vector map needs WebGL; without it MapLibre throws, so use the plain image tiles instead.
+  function hasWebGL() {
+    try { var c = document.createElement("canvas"); return !!(c.getContext("webgl2") || c.getContext("webgl")); } catch (e) { return false; }
   }
   function addBasemap(map, done) {
     function fallback() {
@@ -269,7 +273,7 @@
     loadScript("https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js", function (ok) {
       if (!ok) return fallback();
       loadScript("https://unpkg.com/@maplibre/maplibre-gl-leaflet@0.0.22/leaflet-maplibre-gl.js", function (ok2) {
-        if (!ok2 || !L.maplibreGL) return fallback();
+        if (!ok2 || !L.maplibreGL || !hasWebGL()) return fallback();
         try {
           L.maplibreGL({ style: "https://tiles.openfreemap.org/styles/liberty", attribution: '&copy; <a href="https://openfreemap.org">OpenFreeMap</a> &copy; <a href="https://www.openmaptiles.org/">OpenMapTiles</a> Data from <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>' }).addTo(map);
           done();
@@ -305,7 +309,8 @@
           m.bindPopup(box);
           pts.push([r.lat, r.lng]);
         });
-        if (pts.length > 1) map.fitBounds(pts, { padding: [30, 30] });
+        // padding inside a not-yet-sized map box breaks Leaflet's math, so only pad when there's room
+        if (pts.length > 1) map.fitBounds(pts, map.getSize().x > 150 && map.getSize().y > 150 ? { padding: [30, 30] } : { maxZoom: 8 });
         else if (pts.length === 1) map.setView(pts[0], 12);
       })
       .catch(function () { /* map stays on the generic Northeast view */ });

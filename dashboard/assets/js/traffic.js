@@ -430,16 +430,25 @@
       <tbody>${dev.map((r) => row({ ...r, key: devIco(r.key) + " " + r.key })).join("")}${pages.map(row).join("")}</tbody></table></div>`;
   }
 
+  // Errors your site can't cause or fix: scripts that Instagram/Facebook inject into their in-app
+  // browser, and the blank "Script error." a browser reports for another company's script.
+  const outsideError = (e) => {
+    const p = e.props || {}, msg = p.message || "", src = p.source || "";
+    return /^iabjs:/.test(src) || /webkit\.messageHandlers|window\._META|Java object is gone/.test(msg) || (msg === "Script error." && !src);
+  };
   function errorsPanel(A) {
     const m = new Map();
-    A.evs.filter((e) => e.name === "js_error").forEach((e) => {
+    const all = A.evs.filter((e) => e.name === "js_error");
+    const hidden = all.filter(outsideError).length;
+    all.filter((e) => !outsideError(e)).forEach((e) => {
       const p = e.props || {}; const k = (p.message || "?") + " ␟ " + (p.source || "") + ":" + (p.line || "");
       let g = m.get(k); if (!g) { g = { key: k, count: 0, pages: new Set(), browsers: new Set() }; m.set(k, g); }
       g.count++; g.pages.add(e.path); g.browsers.add(e.browser);
     });
     const rows = [...m.values()].sort((a, b) => b.count - a.count);
-    if (!rows.length) return "";
-    return panel("Site errors", "JavaScript errors real visitors hit", `<div class="table-wrap"><table class="data wa-tbl"><thead><tr><th class="no-sort">Error</th><th class="no-sort">Where</th><th class="no-sort">Browsers</th><th class="no-sort num">Count</th></tr></thead><tbody>${rows.slice(0, 15).map((g) => { const [msg, src] = g.key.split(" ␟ "); return `<tr><td><b>${H(msg)}</b><div class="muted mono" style="font-size:11px">${H(src)}</div></td><td>${H([...g.pages].slice(0, 3).join(", "))}</td><td class="muted">${H([...g.browsers].filter(Boolean).slice(0, 3).join(", "))}</td><td class="num mono">${g.count}</td></tr>`; }).join("")}</tbody></table></div>`);
+    const note = hidden ? `<p class="muted" style="font-size:12px">Not shown: ${hidden} from in-app browsers (Instagram, Facebook) or other companies' scripts.</p>` : "";
+    if (!rows.length) return hidden ? panel("Site errors", "JavaScript errors real visitors hit", `<p>None from your site's code.</p>${note}`) : "";
+    return panel("Site errors", "JavaScript errors real visitors hit", `<div class="table-wrap"><table class="data wa-tbl"><thead><tr><th class="no-sort">Error</th><th class="no-sort">Where</th><th class="no-sort">Browsers</th><th class="no-sort num">Count</th></tr></thead><tbody>${rows.slice(0, 15).map((g) => { const [msg, src] = g.key.split(" ␟ "); return `<tr><td><b>${H(msg)}</b><div class="muted mono" style="font-size:11px">${H(src)}</div></td><td>${H([...g.pages].slice(0, 3).join(", "))}</td><td class="muted">${H([...g.browsers].filter(Boolean).slice(0, 3).join(", "))}</td><td class="num mono">${g.count}</td></tr>`; }).join("")}</tbody></table></div>${note}`);
   }
 
   /* ---------------- campaign link + QR builder ---------------- */
@@ -675,7 +684,7 @@
     if (v.length >= 10) { const l = v[Math.floor(v.length * 0.75)]; add(l <= 2500 ? "good" : "warn", l <= 2500 ? "⚡" : "🐢", l <= 2500 ? `The site loads fast for real visitors (main content in ${(l / 1000).toFixed(1)}s for 3 in 4 people).` : `3 in 4 visitors wait ${(l / 1000).toFixed(1)}s or more to see the main content. Google likes under 2.5s.`, "health"); }
     const rage = A.evs.filter((e) => e.name === "rage_click").length;
     if (rage >= 3) add("warn", "😤", `${plural(rage, "rage click")}: people tapped something that didn't respond. See Site health.`, "health");
-    const errs = A.evs.filter((e) => e.name === "js_error").length;
+    const errs = A.evs.filter((e) => e.name === "js_error" && !outsideError(e)).length;
     if (errs >= 3) add("warn", "🐞", `${plural(errs, "site error")} hit real visitors. Details in Site health.`, "health");
     const ret = A.sessions - A.newVisitors;
     if (A.sessions >= 20 && ret / A.sessions >= 0.2) add("good", "🔁", `${pct(ret, A.sessions)}% of visits are people coming back. That's brand pull.`, "audience");
