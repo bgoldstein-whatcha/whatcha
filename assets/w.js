@@ -266,6 +266,7 @@
       var dom = domainOf(a.href);
       if (dom && dom !== ownHost) return track("outbound_click", { url: clip(a.href, 300), domain: dom, text: label(a) }, true);
       if (/\.(pdf|zip|png|jpe?g|svg|ai|eps|mp4|mov)(\?|$)/i.test(href)) return track("download", { file: clip(href, 300), text: label(a) }, true);
+      if (a.hasAttribute("data-cta")) return track("cta_click", { text: clip(a.getAttribute("data-cta"), 80), href: clip(href, 300) });
       if (a.classList.contains("btn") || a.closest(".btn")) return track("cta_click", { text: label(a), href: clip(href, 300) });
       return;
     }

@@ -42,21 +42,10 @@
   .claims__item { display: flex; align-items: center; gap: 0.5rem; font-family: var(--font-ui); font-weight: 700; letter-spacing: 0.07em; color: var(--cream); font-size: clamp(1.05rem, 2vw, 1.35rem); white-space: nowrap; }
   .claims__mark { color: var(--yellow); font-size: 1.15em; }
 
-  .marquee.marquee--social {
-    background: var(--navy);
-    border-color: var(--navy-deep);
-    padding-block: 1.15rem;
-    display: block;
-    text-decoration: none;
-  }
-  .marquee--social .marquee__word {
-    color: var(--yellow);
-    font-size: clamp(1.2rem, 0.9vw + 1rem, 1.6rem);
-    letter-spacing: 0.08em;
-  }
-  .marquee--social .marquee__star { color: var(--yellow); font-size: clamp(1rem, 0.6vw + 0.8rem, 1.3rem); }
-  @media (hover: hover) and (pointer: fine) {
-    .marquee--social:hover .marquee__word { color: var(--cream); }
+  /* phone: tidy 2x2 instead of a ragged wrap */
+  @media (max-width: 560px) {
+    .claims__row { display: grid; grid-template-columns: auto auto; justify-content: center; column-gap: 1.5rem; row-gap: 0.5rem; }
+    .claims__item { font-size: 1rem; }
   }
 </style>
 <script type="application/ld+json">
@@ -65,7 +54,7 @@
   "@type": "Organization",
   "name": "Whatcha Drinking?",
   "alternateName": ["Whatcha", "Whatcha Drinking", "the alcohol pouch"],
-  "legalName": "Cabana Cocktails, LLC",
+  "legalName": "Whatcha Drinking, Inc.",
   "url": "https://www.whatchadrinking.com/",
   "logo": "https://www.whatchadrinking.com/assets/images/logo/whatcha-wordmark.png",
   "description": "Whatcha makes spirits-based, ready-to-drink cocktail pouches: Spiked Peach Lemonade and Spiked Tropical Punch, 10% ABV. Often described as a boozy juice pouch, adult juice pouch, vodka juice pouch, or alcohol pouch, Whatcha brings the nostalgic pouch format to real, spirits-based cocktails built for beach days, parks, and concerts.",
@@ -128,8 +117,8 @@
     </div>
     <h2 id="age-gate-title">Are you 21+?</h2>
     <div class="age-gate__actions">
-      <button type="button" class="btn" data-age-yes>Absolutely!</button>
-      <button type="button" class="btn btn--outline" data-age-no>Not yet</button>
+      <button type="button" class="btn" data-age-yes>Yep, I'm 21+</button>
+      <button type="button" class="btn" data-age-no>Not yet</button>
     </div>
   </div>
 </div>
@@ -202,41 +191,52 @@
       </div>
 
       <div class="flavor-grid">
-        <article class="flavor-card flavor-card--punch">
+        <a class="flavor-card flavor-card--punch" href="store-locator/store-locator.html" data-cta="Find Tropical Punch">
           <img decoding="async" loading="lazy" src="assets/images/pouches/tropical-punch.webp" srcset="assets/images/pouches/tropical-punch-540.webp 1x, assets/images/pouches/tropical-punch.webp 2x" alt="Whatcha Spiked Tropical Punch, a ready-to-drink alcohol pouch cocktail" width="260" height="423" />
           <div class="flavor-card__body">
             <h3>Tropical Punch</h3>
-            <p>Mango, passionfruit &amp; cherry, blended with vodka. Bright, juicy, no bubbles required.</p>
+            <p>Mango, passionfruit &amp; cherry, blended with vodka. Bright, juicy, no bubbles&nbsp;required.</p>
             <ul class="flavor-chips">
               <li>10% ALC/VOL</li>
               <li>3g Added Sugar</li>
               <li>6.7 FL OZ</li>
               <li>Gluten Free</li>
             </ul>
+            <span class="flavor-card__cta">Find Tropical&nbsp;Punch&nbsp;<span aria-hidden="true">→</span></span>
           </div>
-        </article>
+        </a>
 
-        <article class="flavor-card flavor-card--peach">
+        <a class="flavor-card flavor-card--peach" href="store-locator/store-locator.html" data-cta="Find Peach Lemonade">
           <img decoding="async" loading="lazy" src="assets/images/pouches/peach-lemonade.webp" srcset="assets/images/pouches/peach-lemonade-540.webp 1x, assets/images/pouches/peach-lemonade.webp 2x" alt="Whatcha Spiked Peach Lemonade, a ready-to-drink alcohol pouch cocktail" width="260" height="423" />
           <div class="flavor-card__body">
             <h3>Peach Lemonade</h3>
-            <p>Sun-ripe peach, tart lemonade, and a little bit of trouble. Built for beach days and backyards.</p>
+            <p>Sun-ripe peach, tart lemonade, and a little bit of trouble. Built for beach days and&nbsp;backyards.</p>
             <ul class="flavor-chips">
               <li>10% ALC/VOL</li>
               <li>3g Added Sugar</li>
               <li>6.7 FL OZ</li>
               <li>Gluten Free</li>
             </ul>
+            <span class="flavor-card__cta">Find Peach&nbsp;Lemonade&nbsp;<span aria-hidden="true">→</span></span>
           </div>
-        </article>
+        </a>
       </div>
+    </div>
+  </section>
 
-      <div class="fruit-row" aria-hidden="true">
-        <img decoding="async" loading="lazy" width="2094" height="2323" src="assets/images/fruit/fruit-mango.webp" alt="" />
-        <img decoding="async" loading="lazy" width="1329" height="1566" src="assets/images/fruit/fruit-cherries.webp" alt="" />
-        <img decoding="async" loading="lazy" width="1650" height="1581" src="assets/images/fruit/fruit-passionfruit.webp" alt="" />
-        <img decoding="async" loading="lazy" width="2049" height="2194" src="assets/images/fruit/fruit-peach.webp" alt="" />
-        <img decoding="async" loading="lazy" width="2049" height="2194" src="assets/images/fruit/fruit-lemon.webp" alt="" />
+  <section class="moments section-pad" aria-labelledby="moments-title">
+    <div class="container">
+      <div class="moments__head">
+        <h2 id="moments-title">Squeeze the Day, anywhere</h2>
+        <p class="fs-body-lg">Beach days, boats, pool floats, tailgates, concerts and festivals. Pouches go where cans and bottles&nbsp;can't.</p>
+      </div>
+      <div class="moments__grid">
+        <figure><img loading="lazy" decoding="async" src="assets/images/lifestyle/beach-volleyball.jpg" width="1400" height="1400" alt="Friends playing beach volleyball with a Whatcha pouch in the sand" /></figure>
+        <figure><img loading="lazy" decoding="async" src="assets/images/lifestyle/night-sipping-duo.jpg" width="1050" height="1400" alt="Two friends sipping Whatcha Spiked Peach Lemonade at an event" /></figure>
+        <figure><img loading="lazy" decoding="async" src="assets/images/lifestyle/party-peach-portrait.jpg" width="833" height="1400" alt="A guest at a party holding a Whatcha Spiked Peach Lemonade pouch" /></figure>
+        <figure><img loading="lazy" decoding="async" src="assets/images/lifestyle/night-sipping-portrait.jpg" width="1080" height="1350" alt="Woman sipping a Whatcha pouch at night" /></figure>
+        <figure><img loading="lazy" decoding="async" src="assets/images/lifestyle/tailgate-couple.jpg" width="900" height="1200" alt="Two friends at a tailgate, each holding a Whatcha pouch" /></figure>
+        <figure><img loading="lazy" decoding="async" src="assets/images/lifestyle/poolside-float.jpg" width="1400" height="1400" alt="Whatcha pouches on a pool float" /></figure>
       </div>
     </div>
   </section>
@@ -248,12 +248,12 @@
     <div class="container story__inner">
       <div class="story__copy">
         <h2>What's Whatcha?</h2>
-        <p class="fs-body-lg">We noticed people were already mixing cocktails into pouches for beach days, parks and concerts. So we made it official: a real spirits-based, ready-to-drink cocktail pouch built for the format our generation grew up loving. Basically, the alcohol pouch you wish existed sooner.</p>
-        <a href="about.html" class="btn btn--navy">Read our story</a>
+        <p class="fs-body-lg">We noticed people were already mixing cocktails into pouches for beach days, parks and concerts. So we made it official: a real spirits-based, ready-to-drink cocktail pouch built for the format our generation grew up loving. Basically, the alcohol pouch you wish existed&nbsp;sooner.</p>
+        <a href="about.html" class="btn">Read our story</a>
       </div>
       <div class="story__art">
         <img decoding="async" loading="lazy" width="1471" height="1471" class="story__starburst" src="assets/images/logo/starburst.webp" alt="" aria-hidden="true" />
-        <img decoding="async" loading="lazy" width="907" height="1500" class="story__pouch" src="assets/images/pouches/tropical-punch.webp" srcset="assets/images/pouches/tropical-punch-540.webp 1x, assets/images/pouches/tropical-punch.webp 2x" alt="Whatcha Spiked Tropical Punch pouch" />
+        <img decoding="async" loading="lazy" class="story__photo" src="assets/images/lifestyle/tailgate-cheers.jpg" width="1400" height="1400" alt="Friends cheersing Whatcha pouches at a tailgate" />
       </div>
     </div>
   </section>
@@ -263,24 +263,17 @@
     <div class="container locator__inner">
       <div class="locator__copy">
         <h2>Squeeze the Day near you</h2>
-        <p class="fs-body-lg">Whatcha is in stores now!</p>
-        <a href="store-locator/store-locator.html" class="btn btn--navy">Where's Whatcha?</a>
+        <a href="store-locator/store-locator.html" class="btn">Where's Whatcha?</a>
       </div>
       <div class="locator__map" id="locator-map" role="img" aria-label="Map of the United States showing where to find Whatcha"></div>
     </div>
   </section>
 
-  <a class="marquee marquee--social" href="https://www.instagram.com/drinkwhatcha" target="_blank" rel="noopener" aria-label="Follow Whatcha on Instagram, @drinkwhatcha">
-    <div class="marquee__track" data-marquee>
-      <span class="marquee__star">✦</span>
-      <span class="marquee__word">Follow @drinkwhatcha</span>
-    </div>
-  </a>
-
+  <div class="section-divider" aria-hidden="true"></div>
   <section class="ig-section section-pad text-center">
     <div class="container">
       <h2>Whatcha in the wild</h2>
-      <p class="fs-body-lg">Show us how you Squeeze the Day</p>
+      <p class="fs-body-lg">Show us how you Squeeze the&nbsp;Day,&nbsp;<a href="https://www.instagram.com/drinkwhatcha" target="_blank" rel="noopener" style="text-decoration: underline;">@drinkwhatcha</a></p>
       <div class="wla-ig" id="ig-feed" data-feed="https://feeds.behold.so/G3JYFDgW7Fhh98DNzlR3" aria-live="polite">
         <div class="wla-ig__grid" id="ig-grid">
           <span class="wla-ig__ph"></span><span class="wla-ig__ph"></span><span class="wla-ig__ph"></span><span class="wla-ig__ph"></span>
@@ -295,12 +288,12 @@
     <div class="signup__bg" aria-hidden="true"></div>
     <div class="container text-center signup__inner">
       <h2>Whatcha waiting for?</h2>
-      <p class="fs-body-lg">Get first dibs on new flavors and where we're landing next.</p>
+      <p class="fs-body-lg">Get first dibs on new flavors and where we're landing&nbsp;next.</p>
       <!-- Google Form: "Whatcha Email Signup" — Email question is entry.8363699 -->
       <form id="signup-form" class="signup__form" data-form data-form-google data-form-endpoint="https://docs.google.com/forms/d/e/1FAIpQLSeI0xqyaXX0hDABbnzYI_C7A40GSWJ8K_96BPOhSuW8YY767w/formResponse" aria-label="Email signup">
         <label for="signup-email" class="visually-hidden">Enter your email</label>
         <input id="signup-email" type="email" name="entry.8363699" placeholder="Enter your email here..." required />
-        <button type="submit" class="btn">Submit</button>
+        <button type="submit" class="btn">Get first dibs</button>
       </form>
       <p class="form-status" data-form-status role="status"></p>
     </div>

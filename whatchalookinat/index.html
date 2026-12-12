@@ -31,7 +31,7 @@
   .wla-head p { margin: 0.5rem 0 0; text-wrap: balance; }
   .wla-kicker { display: block; font-family: var(--font-ui); letter-spacing: 0.12em; text-transform: uppercase; font-size: 0.8rem; font-weight: 700; color: var(--coral-deep); margin-bottom: 0.6rem; }
   .wla-btn-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 1.1rem 1rem; }
-  .btn--ghost { background: var(--cream); color: var(--navy); }
+  /* .btn--ghost retired: every button uses the shared yellow .btn */
   .wla-note { margin: 1.5rem auto 0; font-size: 0.95rem; text-align: center; }
 
   /* ---------- 1. hero ---------- */
@@ -176,8 +176,8 @@
     </div>
     <h2 id="age-gate-title">Are you 21+?</h2>
     <div class="age-gate__actions">
-      <button type="button" class="btn" data-age-yes>Absolutely!</button>
-      <button type="button" class="btn btn--outline" data-age-no>Not yet</button>
+      <button type="button" class="btn" data-age-yes>Yep, I'm 21+</button>
+      <button type="button" class="btn" data-age-no>Not yet</button>
     </div>
   </div>
 </div>
@@ -225,7 +225,7 @@
       <p class="wla-sub" data-wla-sub>You scanned a pouch mid-hang. Respect.</p>
       <div class="wla-btn-row">
         <a href="#tag-us" class="btn">Make your pouch famous &darr;</a>
-        <a href="/store-locator" class="btn btn--ghost">Find more near me</a>
+        <a href="/store-locator" class="btn">Find more near me</a>
       </div>
     </div>
   </section>
@@ -245,8 +245,8 @@
         <li><b>3</b>Get famous</li>
       </ol>
       <div class="wla-btn-row">
-        <a class="btn btn--navy" href="https://www.instagram.com/drinkwhatcha" target="_blank" rel="noopener">Open @drinkwhatcha</a>
-        <button type="button" class="btn btn--ghost" data-wla-copy="@drinkwhatcha">Copy the tag</button>
+        <a class="btn" href="https://www.instagram.com/drinkwhatcha" target="_blank" rel="noopener">Open @drinkwhatcha</a>
+        <button type="button" class="btn" data-wla-copy="@drinkwhatcha">Copy the tag</button>
       </div>
       <p class="wla-copy-status" data-wla-copy-status role="status"></p>
       <div class="wla-ig" id="ig-feed" data-feed="https://feeds.behold.so/G3JYFDgW7Fhh98DNzlR3" aria-live="polite">
