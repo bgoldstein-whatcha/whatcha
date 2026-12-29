@@ -1054,7 +1054,7 @@
         ${panel("Buttons & CTAs", "what they tap", rankTable(ctas, { id: "cta", label: "Button · page", cols: [{ k: "count", label: "Clicks" }] }))}
       </div>
 
-      ${people.length ? panel("Identified visitors", "people who've submitted a form — every visit, before and after", `<div class="table-wrap"><table class="data wa-tbl"><thead><tr><th class="no-sort">Person</th><th class="no-sort">Location</th><th class="no-sort">First source</th><th class="no-sort num">Sessions</th><th class="no-sort num">Last seen</th></tr></thead><tbody>${people.map((v) => { const p = this.ids[v]; const ss = A.sess.filter((s) => s.vid === v); const f = ss[0].first; const last = Math.max(...ss.map((s) => s.end)); return `<tr class="clickable" onclick="WA.visitorModal('${H(v)}')"><td><b>${H(p.name || "")}</b> <span class="muted">${H(p.email || "")}</span></td><td>${flag(f.country)} ${H(place(f))}</td><td>${H(f.source)}</td><td class="num mono">${ss.length}</td><td class="num mono">${ago(new Date(last).toISOString())}</td></tr>`; }).join("")}</tbody></table></div>`) : ""}`,
+      ${people.length ? panel("Identified visitors", "people who've submitted a form — every visit, before and after", `<div class="table-wrap"><table class="data wa-tbl"><thead><tr><th class="no-sort">Person</th><th class="no-sort">Location</th><th class="no-sort">First source</th><th class="no-sort num">Sessions</th><th class="no-sort num">Last seen</th></tr></thead><tbody>${people.map((v) => { const p = this.ids[v]; const ss = A.sess.filter((s) => s.vid === v); const f = ss[0].first; const last = Math.max(...ss.map((s) => s.end)); return `<tr class="clickable" onclick="WA.visitorModal(${H(JSON.stringify(v))})"><td><b>${H(p.name || "")}</b> <span class="muted">${H(p.email || "")}</span></td><td>${flag(f.country)} ${H(place(f))}</td><td>${H(f.source)}</td><td class="num mono">${ss.length}</td><td class="num mono">${ago(new Date(last).toISOString())}</td></tr>`; }).join("")}</tbody></table></div>`) : ""}`,
       health: () => `      ${panel("Page speed", "real visitors · 75th percentile · Google's Core Web Vitals", speed(A))}
 
       <div class="grid-2">
@@ -1098,7 +1098,7 @@
     el.innerHTML = shown.length ? `<div class="wa-sessions">${shown.map((s) => {
       const f = s.first, id = this.ids[s.vid];
       const live = Date.now() - s.end < 90000;
-      return `<button class="wa-sess" onclick="WA.visitorModal('${H(s.vid)}','${H(s.sid)}')">
+      return `<button class="wa-sess" onclick="WA.visitorModal(${H(JSON.stringify(s.vid))},${H(JSON.stringify(s.sid))})">
         <div class="wa-sess__top"><span class="wa-sess__loc">${flag(f.country)} ${H(place(f))}</span>${live ? `<span class="wa-livepill">● LIVE</span>` : ""}<span class="spacer"></span><span class="muted">${ago(new Date(s.end).toISOString())}</span></div>
         <div class="wa-sess__who">${id ? `<b>${H(id.name || id.email)}</b> · ` : ""}${devIco(f.device)} ${H(f.browser || "")} · ${H(f.os || "")}${(f.visit_num || 1) > 1 ? ` · visit #${f.visit_num}` : " · new"}${f.org ? " · " + H(f.org) : ""}</div>
         <div class="wa-sess__path"><span class="chip chip--sm" style="background:${CH_COLORS[f.channel] || "#fff"};${/Direct|Organic Search|Paid Search/.test(f.channel) ? "color:#fff" : ""}">${H(f.channel)}</span> <span class="muted">${H(f.source)}</span> → ${s.pvs.slice().sort((a, b) => a._t - b._t).map((p) => H(p.path)).slice(0, 6).join(" → ")}${s.pvs.length > 6 ? " …" : ""}</div>
@@ -1126,7 +1126,7 @@
       const eng = rs.filter((r) => r.kind === "pageview").reduce((a, r) => a + (r.engaged_ms || 0), 0);
       return `<div class="wa-tl ${sid === focusSid ? "wa-tl--focus" : ""}">
         <div class="wa-tl__head"><b>${when(f.ts)}</b> · ${H(f.channel)} · ${H(f.source)}${f.utm_campaign ? ` · campaign <b>${H(f.utm_campaign)}</b>` : ""} · ${dur(eng)} engaged</div>
-        ${f.s_referrer ? `<div class="muted wa-tl__ref">from <a href="${H(f.s_referrer)}" target="_blank" rel="noopener noreferrer">${H(f.s_referrer)}</a></div>` : ""}
+        ${f.s_referrer ? `<div class="muted wa-tl__ref">from <a href="${H(/^https?:\/\//i.test(f.s_referrer) ? f.s_referrer : "#")}" target="_blank" rel="noopener noreferrer">${H(f.s_referrer)}</a></div>` : ""}
         <ol>${rs.map((r) => r.kind === "pageview"
           ? `<li><span class="mono muted">${new Date(r.ts).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit", second: "2-digit" })}</span> 📄 <b>${H(r.path)}</b>${r.query ? `<span class="muted">${H(r.query)}</span>` : ""} <span class="muted">· ${dur(r.engaged_ms)} · scrolled ${r.scroll_pct}%</span></li>`
           : `<li><span class="mono muted">${new Date(r.ts).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit", second: "2-digit" })}</span> ⚡ ${H(r.name)} <span class="muted">${H(Object.entries(r.props || {}).map(([k, v]) => k + ": " + v).join(" · "))}</span></li>`).join("")}</ol>
@@ -1138,7 +1138,7 @@
       title: id ? (id.name || id.email) : `Visitor ${vid.slice(0, 8)}`,
       wide: true,
       cancelLabel: "Close",
-      extraFoot: `<button class="btn btn--ghost" style="margin-right:auto" onclick="App.closeModal();WA.addFilter('vid','${H(vid)}')">Filter dashboard to this visitor</button>`,
+      extraFoot: `<button class="btn btn--ghost" style="margin-right:auto" onclick="App.closeModal();WA.addFilter('vid',${H(JSON.stringify(vid))})">Filter dashboard to this visitor</button>`,
       bodyHTML: `
         <div class="wa-prof">
           <div>
@@ -1165,7 +1165,7 @@
             <div class="section-title" style="margin-top:0">How they found you</div>
             ${kv("First channel", H(firstPv.channel))}
             ${kv("First source", H(firstPv.source))}
-            ${kv("First referrer", firstPv.s_referrer ? `<a href="${H(firstPv.s_referrer)}" target="_blank" rel="noopener noreferrer">${H(firstPv.s_referrer)}</a>` : "")}
+            ${kv("First referrer", firstPv.s_referrer ? `<a href="${H(/^https?:\/\//i.test(firstPv.s_referrer) ? firstPv.s_referrer : "#")}" target="_blank" rel="noopener noreferrer">${H(firstPv.s_referrer)}</a>` : "")}
             ${kv("UTMs", H([firstPv.utm_source, firstPv.utm_medium, firstPv.utm_campaign, firstPv.utm_term, firstPv.utm_content].filter(Boolean).join(" / ")))}
             ${kv("Ad click", firstPv.click_id_type ? H(firstPv.click_id_type) + ` <span class="mono muted">${H((firstPv.click_id || "").slice(0, 24))}…</span>` : "")}
             ${kv("Landing page", H(firstPv.s_landing))}
@@ -1270,7 +1270,7 @@
         <div class="panel__head"><h3><span class="wa-pulse ${live.length ? "on" : ""}"></span>${live.length} on the site right now</h3><span class="spacer"></span><span class="muted" style="font-size:12px">updates every 10s</span></div>
         ${live.length ? `<div class="wa-livegrid"><div id="wa-livemap" class="wa-livemap"></div><div class="wa-livelist">${live.map((r) => {
           const id = this.ids[r.vid]; const si = sessInfo(r.sid);
-          return `<button class="wa-livecard" onclick="WA.visitorModal('${H(r.vid)}','${H(r.sid)}')">
+          return `<button class="wa-livecard" onclick="WA.visitorModal(${H(JSON.stringify(r.vid))},${H(JSON.stringify(r.sid))})">
             <div><b>${flag(r.country)} ${H(place(r))}</b>${id ? ` · <span style="color:var(--coral-deep)">${H(id.name || id.email)}</span>` : ""}</div>
             <div class="muted">on <b style="color:var(--ink)">${H(r.path)}</b>${si.pages > 1 ? ` · ${si.pages} pages` : ""} · ${dur(Date.now() - Math.min(si.start || Infinity, new Date(r.ts).getTime()))} on site</div>
             <div class="muted">${devIco(r.device)} ${H(r.browser)} · ${H(r.os)} · via <b style="color:var(--ink)">${H(r.source)}</b>${(r.visit_num || 1) > 1 ? ` · visit #${r.visit_num}` : " · first visit"}</div>

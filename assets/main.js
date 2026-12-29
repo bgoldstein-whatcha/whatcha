@@ -251,7 +251,7 @@
     var pouches = stage && stage.querySelectorAll(".pouch");
     if (!stage || !pouches || !pouches.length) return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    var touch = window.matchMedia("(hover: none)").matches;
+    if (window.matchMedia("(hover: none)").matches) return;
 
     var current = { x: 0, y: 0 };
     var target = { x: 0, y: 0 };
@@ -277,12 +277,6 @@
       if (!raf) raf = requestAnimationFrame(apply);
     }
 
-    // Phones have no mouse, so the pouches follow the gyroscope instead.
-    if (touch) {
-      initTilt();
-      return;
-    }
-
     stage.addEventListener("mousemove", function (e) {
       var rect = stage.getBoundingClientRect();
       target.x = ((e.clientX - rect.left) / rect.width - 0.5) * 2;
@@ -294,54 +288,6 @@
       target.y = 0;
       startLoop();
     });
-
-    function initTilt() {
-      var Orientation = window.DeviceOrientationEvent;
-      if (!Orientation) return;
-      var rest = null; // the angle the phone is being held at
-
-      function clamp(v) { return Math.max(-1, Math.min(1, v)); }
-
-      function onTilt(e) {
-        if (e.beta === null || e.gamma === null) return;
-        // swap the axes when the phone is turned sideways
-        var turn = (window.screen.orientation && window.screen.orientation.angle) || window.orientation || 0;
-        var x = e.gamma, y = e.beta;
-        if (turn === 90) { x = e.beta; y = -e.gamma; }
-        else if (turn === 270 || turn === -90) { x = -e.beta; y = e.gamma; }
-        else if (turn === 180) { x = -e.gamma; y = -e.beta; }
-        // a big jump means the angles wrapped round or the screen rotated
-        if (!rest || Math.abs(x - rest.x) > 60 || Math.abs(y - rest.y) > 60) rest = { x: x, y: y };
-        // drift toward however it is now held, so the pouches settle back to centre
-        rest.x += (x - rest.x) * 0.01;
-        rest.y += (y - rest.y) * 0.01;
-        target.x = clamp((x - rest.x) / 18);
-        target.y = clamp((y - rest.y) / 18);
-        startLoop();
-      }
-
-      function listen() { window.addEventListener("deviceorientation", onTilt); }
-
-      // Android just works. iPhone needs the visitor's OK, asked from a tap.
-      if (typeof Orientation.requestPermission !== "function") {
-        listen();
-        return;
-      }
-      var on = false;
-      function ask() {
-        if (on) return;
-        Orientation.requestPermission().then(function (answer) {
-          if (answer !== "granted" || on) return;
-          on = true;
-          listen();
-        }).catch(function () {}); // not from a tap: wait for one
-      }
-      ask(); // already allowed earlier in this visit
-      document.querySelectorAll("[data-age-yes]").forEach(function (btn) {
-        btn.addEventListener("click", ask);
-      });
-      stage.addEventListener("click", ask);
-    }
   }
 
   // Leaflet is only needed once the homepage map is close to the viewport, so

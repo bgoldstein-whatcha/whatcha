@@ -300,7 +300,7 @@
       const name = p.id ? H(p.id.name || p.id.email) : `Visitor ${H(p.vid.slice(0, 6))}`;
       const stores = [...p.stores.entries()].sort((a, b) => (b[1].dir - a[1].dir) || (b[1].sel - a[1].sel)).slice(0, 3).map(([n, o]) => `${H(n)}${o.dir ? " 🧭" : ""}`).join(", ");
       const badges = [p.conv ? `<span class="chip chip--sm wv-b wv-b--ok">submitted form</span>` : "", p.dirs ? `<span class="chip chip--sm wv-b wv-b--hot">asked for directions</span>` : "", p.returning ? `<span class="chip chip--sm wv-b">returning</span>` : "", p.devices > 1 ? `<span class="chip chip--sm wv-b">${p.devices} devices</span>` : "", p.q.level === "bad" ? `<span class="chip chip--sm wv-b wv-b--bad" title="${H(p.q.reasons[0])}">location doubtful</span>` : p.q.level === "carrier" ? `<span class="chip chip--sm wv-b" title="${H(p.q.reasons[0])}">mobile carrier</span>` : ""].join(" ");
-      return `<button class="wa-sess" onclick="WA.visitorModal('${H(p.vid)}')">
+      return `<button class="wa-sess" onclick="WA.visitorModal(${H(JSON.stringify(p.vid))})">
         <div class="wa-sess__top"><span class="wa-sess__loc"><b>${name}</b></span>${badges}<span class="spacer"></span><span class="muted">${ago(new Date(p.last).toISOString())}</span></div>
         <div class="wa-sess__who">${flag(p.f.country)} ${H(place(p.f))}${p.near ? ` <span class="muted">· ${Math.round(p.near.d)} mi from ${H(p.near.s.name)}</span>` : ""}${p.f.org ? " · " + H(p.f.org) : ""} · ${devIco(p.f.device)} ${H(p.f.browser || "")}</div>
         <div class="wa-sess__meta muted">${plural(p.sess.length, "visit")} · ${plural(p.pv, "page")} · ${dur(p.engaged)} engaged${p.maxVisit > 1 ? ` · ${p.maxVisit} lifetime visits` : ""}${stores ? ` · stores: ${stores}` : ""}</div>

@@ -4,6 +4,7 @@
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const webUrl = (u) => /^\s*[a-z][a-z0-9+.-]*:/i.test(u) ? (/^\s*https?:/i.test(u) ? u : "#") : "https://" + u;
 const fmtDate = (d) => d ? new Date(d + "T00:00").toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" }) : "—";
 const US_STATES = ["CT", "NY", "MA", "RI", "NJ", "PA", "VT", "NH", "ME", "FL", "CA", "TX"];
 
@@ -872,7 +873,7 @@ const App = {
         <p style="margin:4px 0"><strong>Location:</strong> ${esc(l.address ? l.address + ", " : "")}${esc(l.city || "")}${l.city ? ", " : ""}${l.state || ""}</p>
         ${cov ? `<p style="margin:4px 0"><strong>Distributor coverage:</strong> ${esc(cov.name)}</p>` : ""}
         ${l.contact_name || l.email || l.phone ? `<p style="margin:4px 0"><strong>Contact:</strong> ${esc(l.contact_name || "")} ${l.email ? "· " + esc(l.email) : ""} ${l.phone ? "· " + esc(l.phone) : ""}</p>` : ""}
-        ${l.website ? `<p style="margin:4px 0"><strong>Website:</strong> <a href="${esc(l.website)}" target="_blank" rel="noopener">${esc(l.website)}</a></p>` : ""}
+        ${l.website ? `<p style="margin:4px 0"><strong>Website:</strong> <a href="${esc(webUrl(l.website))}" target="_blank" rel="noopener">${esc(l.website)}</a></p>` : ""}
         ${l.note ? `<p style="margin:8px 0" class="muted">📝 ${esc(l.note)}</p>` : ""}
         <div class="btn-row" style="margin:12px 0">
           <a class="btn btn--ghost btn--sm" href="${this.leadMapsUrl(l)}" target="_blank" rel="noopener">🧭 Navigate</a>
@@ -1201,7 +1202,7 @@ const App = {
       <div class="table-wrap"><table class="data" style="min-width:auto">
         <thead><tr><th class="no-sort">Store</th><th class="no-sort">Type</th><th class="no-sort num">Dist.</th><th class="no-sort"></th></tr></thead>
         <tbody>${stores.map((s, i) => `<tr>
-          <td><strong>${esc(s.name)}</strong>${s.website ? ` <a href="${esc(s.website)}" target="_blank" rel="noopener" title="Website" onclick="event.stopPropagation()">↗</a>` : ""}${s.addr ? `<div class="muted" style="font-size:12px">${esc(s.addr)}</div>` : ""}${(s.signals && s.signals.length) ? `<div style="margin-top:4px;display:flex;gap:4px;flex-wrap:wrap">${s.signals.map((sig) => `<span class="chip chip--sm chip--lead">${esc(sig)}</span>`).join("")}</div>` : ""}</td>
+          <td><strong>${esc(s.name)}</strong>${s.website ? ` <a href="${esc(webUrl(s.website))}" target="_blank" rel="noopener" title="Website" onclick="event.stopPropagation()">↗</a>` : ""}${s.addr ? `<div class="muted" style="font-size:12px">${esc(s.addr)}</div>` : ""}${(s.signals && s.signals.length) ? `<div style="margin-top:4px;display:flex;gap:4px;flex-wrap:wrap">${s.signals.map((sig) => `<span class="chip chip--sm chip--lead">${esc(sig)}</span>`).join("")}</div>` : ""}</td>
           <td><span class="chip chip--sm">${esc(s.typeLabel)}</span></td>
           <td class="num mono">${s.distMi.toFixed(1)} mi</td>
           <td class="right" style="white-space:nowrap"><a class="btn btn--ghost btn--sm" href="${this.appleMapsUrl(s.lat, s.lon, s.name)}" target="_blank" rel="noopener">🧭 Maps</a> <button class="btn btn--primary btn--sm" id="scout-add-${i}" onclick="App.scoutStoreDetail(${i},'scout')">Store info</button></td>
@@ -1236,7 +1237,7 @@ const App = {
         ${sig ? `<p style="margin:4px 0" class="muted">${esc(sig)}</p>` : ""}
         <div class="btn-row" style="margin:10px 0">
           <a class="btn btn--ghost btn--sm" href="${this.appleMapsUrl(store.lat, store.lon, store.name)}" target="_blank" rel="noopener">🧭 Navigate</a>
-          ${store.website ? `<a class="btn btn--ghost btn--sm" href="${esc(store.website)}" target="_blank" rel="noopener">↗ Website</a>` : ""}
+          ${store.website ? `<a class="btn btn--ghost btn--sm" href="${esc(webUrl(store.website))}" target="_blank" rel="noopener">↗ Website</a>` : ""}
         </div>
         <div class="field--row">
           <div class="field"><label>Contact name</label><input id="sd-contact" placeholder="Who you spoke with"></div>
@@ -1314,7 +1315,7 @@ const App = {
           <div class="store-tile">
             <div class="store-tile__rank">${i + 1}</div>
             <div class="store-tile__main">
-              <div class="store-tile__name">${esc(s.name)}${s.website ? ` <a href="${esc(s.website)}" target="_blank" rel="noopener" onclick="event.stopPropagation()">↗</a>` : ""}</div>
+              <div class="store-tile__name">${esc(s.name)}${s.website ? ` <a href="${esc(webUrl(s.website))}" target="_blank" rel="noopener" onclick="event.stopPropagation()">↗</a>` : ""}</div>
               <div class="store-tile__meta"><span class="chip chip--sm">${esc(s.typeLabel)}</span> <span class="muted">${s.distMi.toFixed(1)} mi${s.addr ? " · " + esc(s.addr) : ""}</span></div>
               ${(s.signals && s.signals.length) ? `<div class="store-tile__sigs">${s.signals.map((sig) => `<span class="chip chip--sm chip--lead">${esc(sig)}</span>`).join("")}</div>` : ""}
             </div>
