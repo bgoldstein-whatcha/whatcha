@@ -210,8 +210,8 @@ a, button, summary, .btn { -webkit-tap-highlight-color: transparent; }
 /* zero width so the mark hangs off the "!" without shifting the centred headline */
 .tm-hero { display: inline-block; width: 0; overflow: visible; white-space: nowrap; vertical-align: top; position: relative; top: 0.65em; left: 0.15em; font-family: "Nunito Sans", "Helvetica Neue", Arial, sans-serif; font-size: 0.19em; font-weight: 600; line-height: 1; color: var(--navy); }
 .hero-h1__shadow .tm-hero { visibility: hidden; }
-.footer-tm { flex-basis: 100%; margin: 0; }
-.footer-bottom .footer-hq-login { order: 1; }
+.footer-bottom .footer-links { display: flex; flex-direction: column; align-items: flex-end; margin-left: auto; text-align: right; }
+.footer-bottom p { margin-top: 0; }
 
 /* ---------- site header ---------- */
 .site-header {
@@ -265,7 +265,7 @@ a, button, summary, .btn { -webkit-tap-highlight-color: transparent; }
 .nav-toggle {
   display: none;
   position: relative;
-  z-index: 2;
+  z-index: 42; /* above the open drawer, so the X can be tapped */
   background: none;
   border: none;
   color: var(--yellow);
@@ -308,10 +308,14 @@ a, button, summary, .btn { -webkit-tap-highlight-color: transparent; }
     padding: 6rem 2rem 2rem;
     gap: 1.75rem;
     transform: translateX(100%);
-    transition: transform 0.3s ease;
+    /* hidden while closed so its links can't be tabbed to */
+    visibility: hidden;
+    touch-action: pan-y; /* sideways drags belong to swipe-to-close */
+    transition: transform 0.4s cubic-bezier(0.32, 0.72, 0, 1), visibility 0s 0.4s;
     box-shadow: -8px 0 24px rgba(0,0,0,0.25);
   }
-  .nav-links[data-open="true"] { transform: translateX(0); }
+  .nav-links[data-open="true"] { transform: translateX(0); visibility: visible; transition: transform 0.4s cubic-bezier(0.32, 0.72, 0, 1); }
+  .nav-links.is-dragging { transition: none; }
   .nav-links a { font-size: 1.35rem; }
   .nav-toggle { display: inline-flex; }
 }
@@ -478,7 +482,7 @@ section { position: relative; }
   color: rgba(255,255,255,0.75);
 }
 .footer-hq-login {
-  color: rgba(255,255,255,0.55);
+  color: rgba(255,255,255,0.7);
   font-size: var(--fs-small);
   text-decoration: none;
   letter-spacing: 0.02em;
@@ -934,12 +938,12 @@ section { position: relative; }
   line-height: 1.6;
 }
 .faq__answer p a {
-  color: var(--coral);
+  color: var(--navy);
   font-weight: 700;
   text-decoration: underline;
 }
 @media (hover: hover) and (pointer: fine) {
-  .faq__answer p a:hover { color: var(--navy); }
+  .faq__answer p a:hover { color: var(--navy-deep); }
 }
 @media (prefers-reduced-motion: reduce) {
   .faq__item { transition: none; }
@@ -1159,4 +1163,16 @@ a.flavor-card:focus-visible { outline: 3px solid var(--red); outline-offset: 4px
   position: relative; z-index: 1; width: min(88%, 380px); aspect-ratio: 4 / 5; object-fit: cover;
   border: 4px solid var(--navy); border-radius: var(--radius); box-shadow: var(--shadow-hard);
   transform: rotate(2.5deg);
+}
+
+.age-gate__card:focus { outline: none; }
+
+/* ---------- press feedback + reduced-motion menu ---------- */
+.nav-toggle, .nav-links a, .faq__item summary { -webkit-tap-highlight-color: transparent; transition: transform 0.1s ease-out, opacity 0.1s ease-out; }
+.nav-toggle:active { transform: scale(0.88); }
+.nav-links a:active { transform: scale(0.96); opacity: 0.7; }
+.faq__item summary:active { transform: scale(0.98); opacity: 0.7; }
+@media (max-width: 780px) and (prefers-reduced-motion: reduce) {
+  .nav-links { transform: none; opacity: 0; transition: opacity 0.15s linear, visibility 0s 0.15s; }
+  .nav-links[data-open="true"] { opacity: 1; transition: opacity 0.15s linear; }
 }

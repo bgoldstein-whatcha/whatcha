@@ -274,11 +274,11 @@
       </div>
     </div>
     <div class="footer-bottom">
-      <p>© 2026 Whatcha Drinking, Inc., Chicago, IL. All Rights Reserved.</p>
-      <p>Whatcha is made with vodka and natural flavors. 10% Alc./Vol. Must be 21+. Drink responsibly.</p>
-      <p class="footer-tm">Whatcha, Whatcha Drinking, and Squeeze the Day are trademarks of Whatcha Drinking, Inc.</p>
-      <p><a href="/privacy.html" class="footer-legal-link">Privacy Policy</a></p>
-      <a href="/dashboard" class="footer-hq-login">HQ Login</a>
+      <p>© 2026 Whatcha Drinking, Inc.<br>21+ Please Drink Responsibly</p>
+      <div class="footer-links">
+        <a href="/privacy.html" class="footer-legal-link">Privacy Policy</a>
+        <a href="/dashboard" class="footer-hq-login">HQ Login</a>
+      </div>
     </div>
   </div>
 </footer>
@@ -346,10 +346,12 @@ function initEmailGate() {
   var form = document.querySelector('[data-email-gate-form]');
   if (!gate || !form) return;
 
+  var release = function () {};
   function show() {
     if (localStorage.getItem(EMAIL_GATE_KEY)) return;
     gate.hidden = false;
     document.body.style.overflow = 'hidden';
+    release = window.whatchaHoldFocus(gate);
     // .age-gate defaults to opacity:0 (see assets/style.css) and only
     // materializes in once .is-open is added — mirrors initAgeGate() in
     // assets/main.js so this second gate instance animates the same way.
@@ -409,6 +411,7 @@ function initEmailGate() {
       if (!isGoogleForm && !res.ok) throw new Error('bad response');
       localStorage.setItem(EMAIL_GATE_KEY, email);
       if (typeof gtag === 'function') gtag('event', 'brand_assets_email_unlock');
+      release();
       gate.classList.remove('is-open');
       document.body.style.overflow = '';
       var done = false;

@@ -213,7 +213,7 @@
   <div class="locator-toolbar">
     <h1>Find Whatcha near you</h1>
     <div class="locator-toolbar__search">
-      <input id="zip-input" type="text" placeholder="Enter zip code" maxlength="10" />
+      <input id="zip-input" type="text" aria-label="Zip code" placeholder="Enter zip code" maxlength="10" />
       <button id="find-btn" class="btn" onclick="searchByZip()">Search</button>
       <button id="near-btn" class="btn" type="button" onclick="nearMe()">&#9678; Near me</button>
     </div>
@@ -351,7 +351,8 @@ function buildMarkers() {
   markers = []; activeIdx = -1;
   STORES.forEach(function (s, i) {
     if (s._lat == null) { markers.push(null); return; }
-    var m = L.marker([s._lat, s._lng], { icon: pinIcon() }).addTo(map);
+    var m = L.marker([s._lat, s._lng], { icon: pinIcon(), title: s.name }).addTo(map);
+    if (m.getElement()) m.getElement().setAttribute('aria-label', s.name + ', ' + s.address);
     m.bindPopup('<div class="store-popup"><h3>' + esc(s.name) + '</h3><p>' + esc(s.address) + '</p>' +
       '<a class="dir-btn" data-dir="' + i + '" href="' + esc(directionsUrl(s)) + '" target="_blank" rel="noopener">Get directions &rarr;</a></div>');
     m.on('click', function () { selectStore(i, false); });

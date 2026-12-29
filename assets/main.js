@@ -8,6 +8,20 @@
   //  submissions land in the right Formspree dashboard/inbox per form.
   // ════════════════════════════════════════════════
 
+  // While a pop-up is open, make everything behind it unreachable (keyboard and
+  // screen readers) and move focus into it. Returns a function that undoes both.
+  function holdFocus(gate) {
+    var held = Array.prototype.filter.call(document.body.children, function (el) {
+      return el !== gate && !el.inert && el.tagName !== "SCRIPT";
+    });
+    held.forEach(function (el) { el.inert = true; });
+    var card = gate.querySelector(".age-gate__card") || gate;
+    card.setAttribute("tabindex", "-1");
+    card.focus({ preventScroll: true });
+    return function () { held.forEach(function (el) { el.inert = false; }); };
+  }
+  window.whatchaHoldFocus = holdFocus;
+
   function initAgeGate() {
     var gate = document.querySelector("[data-age-gate]");
     if (!gate) return;
@@ -17,6 +31,7 @@
       return;
     }
     document.body.style.overflow = "hidden";
+    var release = holdFocus(gate);
 
     // CSS default state is "closed" (opacity 0, card scaled down); add
     // is-open a frame after first paint so the browser actually renders
@@ -29,6 +44,7 @@
     });
 
     function closeGate() {
+      release();
       gate.classList.remove("is-open");
       document.body.style.overflow = "";
       var done = false;
@@ -68,15 +84,70 @@
     function setOpen(open) {
       links.setAttribute("data-open", String(open));
       toggle.setAttribute("aria-expanded", String(open));
+      toggle.setAttribute("aria-label", open ? "Close menu" : "Open menu");
       if (scrim) scrim.setAttribute("data-open", String(open));
     }
 
+    document.addEventListener("keydown", function (e) {
+      if (e.key !== "Escape" || links.getAttribute("data-open") !== "true") return;
+      setOpen(false);
+      toggle.focus();
+    });
     toggle.addEventListener("click", function () {
       setOpen(links.getAttribute("data-open") !== "true");
     });
     links.querySelectorAll("a").forEach(function (a) {
       a.addEventListener("click", function () { setOpen(false); });
     });
+    // iOS Safari only shows :active styles once a touch listener exists
+    document.addEventListener("touchstart", function () {}, { passive: true });
+
+    // Swipe the open drawer to the right to close it. It follows the finger,
+    // then closes if dragged past halfway or flicked; otherwise springs back.
+    var drag = null;
+    var swiped = false;
+    links.addEventListener("pointerdown", function (e) {
+      swiped = false;
+      if (e.pointerType === "mouse" || links.getAttribute("data-open") !== "true") return;
+      drag = { x: e.clientX, y: e.clientY, dx: 0, v: 0, t: e.timeStamp, on: false };
+    });
+    links.addEventListener("pointermove", function (e) {
+      if (!drag) return;
+      var dx = e.clientX - drag.x;
+      if (!drag.on) {
+        if (dx < 10 || dx < Math.abs(e.clientY - drag.y)) return;
+        drag.on = true;
+        links.setPointerCapture(e.pointerId);
+        links.classList.add("is-dragging");
+      }
+      dx = Math.max(0, dx);
+      drag.v = (dx - drag.dx) / Math.max(1, e.timeStamp - drag.t); // px per ms
+      drag.dx = dx;
+      drag.t = e.timeStamp;
+      links.style.transform = "translateX(" + dx + "px)";
+    });
+    function endDrag(e) {
+      if (!drag) return;
+      var d = drag;
+      drag = null;
+      if (!d.on) return;
+      swiped = true;
+      var flick = e.timeStamp - d.t < 80 && d.v > 0.4;
+      var close = e.type === "pointerup" && (flick || (d.dx > links.offsetWidth / 2 && d.v >= 0));
+      links.classList.remove("is-dragging");
+      links.style.transform = "";
+      if (close) setOpen(false);
+    }
+    links.addEventListener("pointerup", endDrag);
+    links.addEventListener("pointercancel", endDrag);
+    // a swipe that starts on a link must not also follow it
+    links.addEventListener("click", function (e) {
+      if (!swiped) return;
+      swiped = false;
+      e.preventDefault();
+      e.stopPropagation();
+    }, true);
+
     // dims the page, so tapping it should feel the same as tapping a nav link
     if (scrim) scrim.addEventListener("click", function () { setOpen(false); });
   }
@@ -180,7 +251,7 @@
     var pouches = stage && stage.querySelectorAll(".pouch");
     if (!stage || !pouches || !pouches.length) return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    if (window.matchMedia("(hover: none)").matches) return;
+    var touch = window.matchMedia("(hover: none)").matches;
 
     var current = { x: 0, y: 0 };
     var target = { x: 0, y: 0 };
@@ -206,6 +277,12 @@
       if (!raf) raf = requestAnimationFrame(apply);
     }
 
+    // Phones have no mouse, so the pouches follow the gyroscope instead.
+    if (touch) {
+      initTilt();
+      return;
+    }
+
     stage.addEventListener("mousemove", function (e) {
       var rect = stage.getBoundingClientRect();
       target.x = ((e.clientX - rect.left) / rect.width - 0.5) * 2;
@@ -217,6 +294,54 @@
       target.y = 0;
       startLoop();
     });
+
+    function initTilt() {
+      var Orientation = window.DeviceOrientationEvent;
+      if (!Orientation) return;
+      var rest = null; // the angle the phone is being held at
+
+      function clamp(v) { return Math.max(-1, Math.min(1, v)); }
+
+      function onTilt(e) {
+        if (e.beta === null || e.gamma === null) return;
+        // swap the axes when the phone is turned sideways
+        var turn = (window.screen.orientation && window.screen.orientation.angle) || window.orientation || 0;
+        var x = e.gamma, y = e.beta;
+        if (turn === 90) { x = e.beta; y = -e.gamma; }
+        else if (turn === 270 || turn === -90) { x = -e.beta; y = e.gamma; }
+        else if (turn === 180) { x = -e.gamma; y = -e.beta; }
+        // a big jump means the angles wrapped round or the screen rotated
+        if (!rest || Math.abs(x - rest.x) > 60 || Math.abs(y - rest.y) > 60) rest = { x: x, y: y };
+        // drift toward however it is now held, so the pouches settle back to centre
+        rest.x += (x - rest.x) * 0.01;
+        rest.y += (y - rest.y) * 0.01;
+        target.x = clamp((x - rest.x) / 18);
+        target.y = clamp((y - rest.y) / 18);
+        startLoop();
+      }
+
+      function listen() { window.addEventListener("deviceorientation", onTilt); }
+
+      // Android just works. iPhone needs the visitor's OK, asked from a tap.
+      if (typeof Orientation.requestPermission !== "function") {
+        listen();
+        return;
+      }
+      var on = false;
+      function ask() {
+        if (on) return;
+        Orientation.requestPermission().then(function (answer) {
+          if (answer !== "granted" || on) return;
+          on = true;
+          listen();
+        }).catch(function () {}); // not from a tap: wait for one
+      }
+      ask(); // already allowed earlier in this visit
+      document.querySelectorAll("[data-age-yes]").forEach(function (btn) {
+        btn.addEventListener("click", ask);
+      });
+      stage.addEventListener("click", ask);
+    }
   }
 
   // Leaflet is only needed once the homepage map is close to the viewport, so
