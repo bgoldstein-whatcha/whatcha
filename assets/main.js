@@ -441,8 +441,18 @@
     });
   }
 
+  // Footer copyright year: rolls over by itself every January 1. The year in
+  // the HTML is the fallback, and it only ever moves forward from there.
+  function initCopyrightYear() {
+    var year = new Date().getFullYear();
+    document.querySelectorAll("[data-copyright-year]").forEach(function (el) {
+      if (year > Number(el.textContent)) el.textContent = year;
+    });
+  }
+
   document.addEventListener("DOMContentLoaded", function () {
     initAgeGate();
+    initCopyrightYear();
     initNavToggle();
     initFaqAccordion();
     initForms();
